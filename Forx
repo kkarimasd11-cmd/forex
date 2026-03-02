@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أسعار الفوركس</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#050f1a;color:#e0f0ff;font-family:'Cairo',sans-serif;min-height:100vh;}
+
+.header{background:linear-gradient(135deg,#071e33,#0a2540);border-bottom:1px solid rgba(0,212,255,0.2);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-size:20px;font-weight:900;color:#00d4ff;}
+.logo small{font-size:11px;color:#5a8ab0;display:block;font-weight:400;}
+.status{display:flex;align-items:center;gap:8px;font-size:12px;}
+.dot{width:9px;height:9px;border-radius:50%;background:#ffd700;}
+.dot.ok{background:#00ff88;animation:blink 2s infinite;}
+.dot.err{background:#ff4466;}
+@keyframes blink{50%{opacity:0.3;}}
+
+.sel-wrap{padding:14px 20px;background:#071e33;border-bottom:1px solid rgba(0,212,255,0.1);}
+.sel-label{font-size:12px;color:#5a8ab0;margin-bottom:8px;}
+select{width:100%;background:#0a2540;border:1.5px solid rgba(0,212,255,0.35);border-radius:12px;padding:13px 16px;color:#e0f0ff;font-family:'Cairo',sans-serif;font-size:15px;font-weight:700;outline:none;-webkit-appearance:none;appearance:none;}
+
+.main{padding:22px 20px;text-align:center;}
+.pair-big{font-size:28px;font-weight:900;color:#00d4ff;letter-spacing:2px;}
+.pair-ar{font-size:13px;color:#5a8ab0;margin-top:2px;margin-bottom:16px;}
+.price-big{font-size:50px;font-weight:900;letter-spacing:2px;min-height:66px;display:flex;align-items:center;justify-content:center;transition:color 0.3s;}
+.price-big.up{color:#00ff88;}
+.price-big.down{color:#ff4466;}
+.price-big.neutral{color:#e0f0ff;}
+.price-big.wait{color:#5a8ab0;font-size:16px;font-weight:400;}
+
+.badges{display:flex;justify-content:center;gap:10px;margin-top:10px;}
+.badge{padding:6px 16px;border-radius:20px;font-size:13px;font-weight:700;background:rgba(0,212,255,0.1);color:#00d4ff;border:1px solid rgba(0,212,255,0.25);}
+.badge.up{background:rgba(0,255,136,0.12);color:#00ff88;border-color:rgba(0,255,136,0.3);}
+.badge.down{background:rgba(255,68,102,0.12);color:#ff4466;border-color:rgba(255,68,102,0.3);}
+
+.chart-box{margin:4px 20px 16px;background:#071e33;border:1px solid rgba(0,212,255,0.1);border-radius:14px;padding:14px;}
+.chart-label{font-size:11px;color:#5a8ab0;margin-bottom:10px;}
+.bars{display:flex;align-items:flex-end;gap:3px;height:70px;}
+.bar{flex:1;border-radius:3px 3px 0 0;min-height:3px;transition:height 0.3s;}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px 16px;}
+.stat{background:#071e33;border:1px solid rgba(0,212,255,0.1);border-radius:12px;padding:14px;text-align:center;}
+.stat-v{font-size:17px;font-weight:700;color:#00d4ff;}
+.stat-l{font-size:11px;color:#5a8ab0;margin-top:3px;}
+
+.list-wrap{padding:0 20px 90px;}
+.list-title{font-size:15px;font-weight:700;margin-bottom:10px;}
+.row{display:flex;align-items:center;justify-content:space-between;background:#071e33;border:1px solid rgba(0,212,255,0.08);border-radius:12px;padding:13px 16px;margin-bottom:8px;cursor:pointer;transition:all 0.2s;}
+.row:active,.row.sel{background:#0a2540;border-color:rgba(0,212,255,0.4);}
+.row-r{display:flex;align-items:center;gap:10px;}
+.row-flag{font-size:20px;}
+.row-name{font-size:14px;font-weight:700;}
+.row-ar{font-size:11px;color:#5a8ab0;}
+.row-price{font-size:15px;font-weight:700;text-align:left;}
+.row-price.up{color:#00ff88;}
+.row-price.down{color:#ff4466;}
+.row-price.neutral{color:#e0f0ff;}
+.row-price.wait{color:#5a8ab0;font-size:11px;}
+
+.footer{position:fixed;bottom:0;left:0;right:0;background:#071e33;border-top:1px solid rgba(0,212,255,0.2);padding:11px 20px;display:flex;justify-content:space-between;align-items:center;}
+.footer-info{font-size:12px;color:#5a8ab0;}
+.footer-info b{color:#00d4ff;}
+.btn{background:rgba(0,212,255,0.12);border:1px solid rgba(0,212,255,0.3);border-radius:20px;padding:8px 18px;color:#00d4ff;font-family:'Cairo',sans-serif;font-size:13px;cursor:pointer;}
+
+@keyframes fg{0%{background:rgba(0,255,136,0.18);}100%{background:#071e33;}}
+@keyframes fr{0%{background:rgba(255,68,102,0.18);}100%{background:#071e33;}}
+.fu{animation:fg 0.7s;}
+.fd{animation:fr 0.7s;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">📈 FOREX LIVE<small>أسعار لحظية مجانية</small></div>
+  <div class="status">
+    <div class="dot" id="dot"></div>
+    <span id="stxt" style="color:#5a8ab0">جاري الاتصال...</span>
+  </div>
+</div>
+
+<div class="sel-wrap">
+  <div class="sel-label">⬇ اختر زوج العملات</div>
+  <select id="sel" onchange="pick(this.value)">
+    <option value="">— اختر زوجاً —</option>
+  </select>
+</div>
+
+<div class="main">
+  <div class="pair-big" id="dn">---</div>
+  <div class="pair-ar" id="da">اختر زوجاً من القائمة</div>
+  <div class="price-big wait" id="dp">جاري التحميل...</div>
+  <div class="badges">
+    <div class="badge" id="bc">-- %</div>
+    <div class="badge" id="bt">--:--:--</div>
+  </div>
+</div>
+
+<div class="chart-box">
+  <div class="chart-label">📊 آخر 20 سعر</div>
+  <div class="bars" id="bars"></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-v" id="sh">--</div><div class="stat-l">أعلى سعر</div></div>
+  <div class="stat"><div class="stat-v" id="sl">--</div><div class="stat-l">أدنى سعر</div></div>
+  <div class="stat"><div class="stat-v" id="su">0</div><div class="stat-l">تحديثات</div></div>
+  <div class="stat"><div class="stat-v" id="ss">--</div><div class="stat-l">نطاق</div></div>
+</div>
+
+<div class="list-wrap">
+  <div class="list-title">📋 جميع الأزواج</div>
+  <div id="list"></div>
+</div>
+
+<div class="footer">
+  <div class="footer-info">تحديث كل 10 ث | <b id="tot">0</b> تحديث</div>
+  <button class="btn" onclick="fetchRates()">🔄 تحديث الآن</button>
+</div>
+
+<script>
+// أزواج العملات - الأساس USD
+const P = [
+  {b:"USD",q:"EUR",n:"EUR/USD",a:"اليورو / الدولار",f:"🇪🇺🇺🇸",inv:true},
+  {b:"USD",q:"GBP",n:"GBP/USD",a:"الجنيه / الدولار",f:"🇬🇧🇺🇸",inv:true},
+  {b:"USD",q:"JPY",n:"USD/JPY",a:"الدولار / الين",f:"🇺🇸🇯🇵",inv:false},
+  {b:"USD",q:"CHF",n:"USD/CHF",a:"الدولار / الفرنك",f:"🇺🇸🇨🇭",inv:false},
+  {b:"USD",q:"AUD",n:"AUD/USD",a:"الأسترالي / الدولار",f:"🇦🇺🇺🇸",inv:true},
+  {b:"USD",q:"NZD",n:"NZD/USD",a:"النيوزيلندي / الدولار",f:"🇳🇿🇺🇸",inv:true},
+  {b:"USD",q:"CAD",n:"USD/CAD",a:"الدولار / الكندي",f:"🇺🇸🇨🇦",inv:false},
+  {b:"EUR",q:"GBP",n:"EUR/GBP",a:"اليورو / الجنيه",f:"🇪🇺🇬🇧",inv:false},
+  {b:"EUR",q:"JPY",n:"EUR/JPY",a:"اليورو / الين",f:"🇪🇺🇯🇵",inv:false},
+  {b:"GBP",q:"JPY",n:"GBP/JPY",a:"الجنيه / الين",f:"🇬🇧🇯🇵",inv:false},
+  {b:"AUD",q:"JPY",n:"AUD/JPY",a:"الأسترالي / الين",f:"🇦🇺🇯🇵",inv:false},
+  {b:"EUR",q:"CHF",n:"EUR/CHF",a:"اليورو / الفرنك",f:"🇪🇺🇨🇭",inv:false},
+  {b:"GBP",q:"CHF",n:"GBP/CHF",a:"الجنيه / الفرنك",f:"🇬🇧🇨🇭",inv:false},
+  {b:"EUR",q:"AUD",n:"EUR/AUD",a:"اليورو / الأسترالي",f:"🇪🇺🇦🇺",inv:false},
+  {b:"EUR",q:"CAD",n:"EUR/CAD",a:"اليورو / الكندي",f:"🇪🇺🇨🇦",inv:false},
+  {b:"GBP",q:"AUD",n:"GBP/AUD",a:"الجنيه / الأسترالي",f:"🇬🇧🇦🇺",inv:false},
+  {b:"GBP",q:"CAD",n:"GBP/CAD",a:"الجنيه / الكندي",f:"🇬🇧🇨🇦",inv:false},
+  {b:"AUD",q:"CAD",n:"AUD/CAD",a:"الأسترالي / الكندي",f:"🇦🇺🇨🇦",inv:false},
+  {b:"AUD",q:"CHF",n:"AUD/CHF",a:"الأسترالي / الفرنك",f:"🇦🇺🇨🇭",inv:false},
+  {b:"NZD",q:"JPY",n:"NZD/JPY",a:"النيوزيلندي / الين",f:"🇳🇿🇯🇵",inv:false},
+];
+
+let prices={}, prev={}, hist={}, selP=null, tot=0;
+function isJ(n){return n&&n.includes('JPY');}
+function fmt(v,n){return v?parseFloat(v).toFixed(isJ(n)?3:5):'--';}
+
+// Build UI
+(function(){
+  const selEl=document.getElementById('sel');
+  const listEl=document.getElementById('list');
+  P.forEach(p=>{
+    const id=p.n;
+    const o=document.createElement('option');
+    o.value=id; o.textContent=p.f+' '+p.n+' — '+p.a; selEl.appendChild(o);
+    const r=document.createElement('div');
+    r.className='row'; r.id='r-'+id;
+    r.onclick=()=>{selEl.value=id; pick(id);};
+    r.innerHTML=`<div class="row-r"><div class="row-flag">${p.f}</div><div><div class="row-name">${p.n}</div><div class="row-ar">${p.a}</div></div></div><div style="text-align:left"><div class="row-price wait" id="rp-${id}">جاري...</div><div id="rc-${id}" style="font-size:11px;text-align:left;margin-top:2px;"></div></div>`;
+    listEl.appendChild(r);
+  });
+})();
+
+function pick(id){
+  selP=id; if(!id)return;
+  const p=P.find(x=>x.n===id);
+  document.querySelectorAll('.row').forEach(r=>r.classList.remove('sel'));
+  const row=document.getElementById('r-'+id);
+  if(row){row.classList.add('sel');row.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  document.getElementById('dn').textContent=p.n;
+  document.getElementById('da').textContent=p.a;
+  refreshMain(); refreshChart();
+}
+
+function refreshMain(){
+  if(!selP)return;
+  const v=prices[selP], pv=prev[selP];
+  const el=document.getElementById('dp');
+  if(!v){el.textContent='جاري التحميل...';el.className='price-big wait';return;}
+  const dir=pv?(v>pv?'up':v<pv?'down':'neutral'):'neutral';
+  el.textContent=fmt(v,selP); el.className='price-big '+dir;
+  if(pv){
+    const chg=((v-pv)/pv*100).toFixed(4);
+    const bc=document.getElementById('bc');
+    bc.textContent=(chg>=0?'+':'')+chg+'%'; bc.className='badge '+dir;
+  }
+  document.getElementById('bt').textContent=new Date().toLocaleTimeString('ar');
+  const h=hist[selP]||[];
+  if(h.length>1){
+    document.getElementById('sh').textContent=fmt(Math.max(...h),selP);
+    document.getElementById('sl').textContent=fmt(Math.min(...h),selP);
+    document.getElementById('ss').textContent=(Math.max(...h)-Math.min(...h)).toFixed(isJ(selP)?3:5);
+  }
+  document.getElementById('su').textContent=h.length;
+}
+
+function refreshChart(){
+  const el=document.getElementById('bars'); el.innerHTML='';
+  if(!selP)return;
+  const h=hist[selP]||[]; if(h.length<2)return;
+  const mn=Math.min(...h),mx=Math.max(...h),rng=mx-mn||0.00001;
+  h.forEach((v,i)=>{
+    const b=document.createElement('div'); b.className='bar';
+    b.style.height=Math.max(3,((v-mn)/rng)*64+3)+'px';
+    b.style.background=(i>0&&h[i]>=h[i-1])?'rgba(0,255,136,0.6)':'rgba(255,68,102,0.6)';
+    el.appendChild(b);
+  });
+}
+
+function onPrice(id,v){
+  prev[id]=prices[id]; prices[id]=v;
+  if(!hist[id])hist[id]=[];
+  hist[id].push(v); if(hist[id].length>20)hist[id].shift();
+  const pv=prev[id];
+  const dir=pv?(v>pv?'up':v<pv?'down':'neutral'):'neutral';
+  const rp=document.getElementById('rp-'+id);
+  const rc=document.getElementById('rc-'+id);
+  const row=document.getElementById('r-'+id);
+  if(rp){rp.textContent=fmt(v,id);rp.className='row-price '+dir;}
+  if(rc&&dir!=='neutral'){rc.textContent=dir==='up'?'▲':'▼';rc.style.color=dir==='up'?'#00ff88':'#ff4466';}
+  if(row&&dir!=='neutral'){row.classList.add(dir==='up'?'fu':'fd');setTimeout(()=>row.classList.remove('fu','fd'),700);}
+  if(id===selP){refreshMain();refreshChart();}
+  tot++; document.getElementById('tot').textContent=tot;
+}
+
+// Fetch from exchangerate-api (no CORS issues)
+const BASES=['USD','EUR','GBP','AUD','NZD'];
+let ratesCache={};
+
+async function fetchRates(){
+  let success=false;
+  for(const base of BASES){
+    try{
+      const r=await fetch(`https://open.er-api.com/v6/latest/${base}`);
+      if(!r.ok)continue;
+      const d=await r.json();
+      if(d.result!=='success')continue;
+      ratesCache[base]=d.rates;
+      success=true;
+    }catch(e){}
+  }
+  if(success){
+    calcAllPairs();
+    document.getElementById('dot').className='dot ok';
+    document.getElementById('stxt').textContent='متصل ✓';
+    document.getElementById('stxt').style.color='#00ff88';
+  } else {
+    document.getElementById('dot').className='dot err';
+    document.getElementById('stxt').textContent='خطأ - تحقق من الإنترنت';
+    document.getElementById('stxt').style.color='#ff4466';
+  }
+}
+
+function calcAllPairs(){
+  P.forEach(p=>{
+    const base=ratesCache[p.b];
+    if(!base)return;
+    let rate=base[p.q];
+    if(!rate)return;
+    if(p.inv) rate=1/rate;
+    onPrice(p.n, rate);
+  });
+}
+
+// Start
+fetchRates();
+setInterval(fetchRates, 10000);
+</script>
+</body>
+</html>
